@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;800;900&family=Fira+Code:wght@400;500;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -7,41 +6,53 @@
 
 @layer base {
   body {
-    @apply bg-quantum-primary text-quantum-text font-sans antialiased;
+    @apply bg-primary-light text-text-light font-sans antialiased;
   }
-
+  @layer base {
+    body {
+      @apply bg-gray-100 dark:bg-[#0d1117] text-gray-800 dark:text-gray-200 transition-colors duration-300;
+    }
+  }
+  .dark body {
+    @apply bg-primary-dark text-text-dark;
+  }
+  
   /* Custom scrollbar for a more modern look */
   ::-webkit-scrollbar {
     width: 8px;
   }
-
+  
   ::-webkit-scrollbar-track {
-    background: theme('colors.quantum-primary');
+    background: theme('colors.primary-dark');
   }
-
+  
   ::-webkit-scrollbar-thumb {
-    background: theme('colors.quantum-border');
+    background: theme('colors.border-dark');
     border-radius: 10px;
   }
-
+  
   ::-webkit-scrollbar-thumb:hover {
-    background: theme('colors.quantum-secondary');
+    background: theme('colors.accent');
   }
 }
 
 @layer components {
   /* A utility class for a glowing effect on text */
   .glow-text {
-    text-shadow: 0 0 8px theme('colors.quantum-glow'), 0 0 16px theme('colors.quantum-glow');
+    text-shadow: 0 0 8px theme('colors.accent'), 0 0 16px theme('colors.accent');
   }
 
   /* A card component with a futuristic feel */
   .quantum-card {
-    @apply bg-white/5 backdrop-blur-lg border border-quantum-border rounded-xl shadow-2xl transition-all duration-300;
+    @apply bg-secondary-light/50 backdrop-blur-lg border border-border-light rounded-xl shadow-2xl transition-all duration-300;
+  }
+  
+  .dark .quantum-card {
+     @apply bg-secondary-dark/50 border-border-dark;
   }
 
   .quantum-card:hover {
-    @apply border-quantum-accent/50 transform -translate-y-1;
+    @apply border-accent/50 transform -translate-y-1;
   }
 }
 @layer utilities {

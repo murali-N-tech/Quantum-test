@@ -1,6 +1,6 @@
 const axios = require("axios");
 
-const API_KEY ="M6LLgNCI8QmzY9DaGJDQtL4NW4epSjAk"; // Replace with your API key
+const API_KEY = "FzmMRO7w1BWBkUv3JTzZE9rHWQVVv3SW"; // Replace with your API key
 const BASE_URL = "https://financialmodelingprep.com/api/v3";
 
 // Helper: chunk array into smaller batches
@@ -46,23 +46,30 @@ const getMultipleStockQuotes = async (symbols) => {
   }
 };
 
+// --- THIS FUNCTION HAS BEEN UPDATED ---
 /**
- * Fetches a list of the top 100–250 US stocks and retrieves their quote data.
+ * Fetches a list of top US stocks and retrieves their quote data
+ * by using the modern '/stock/list' endpoint.
  */
 const getTopStocksWithQuotes = async () => {
   if (!API_KEY) throw new Error("Financial Modeling Prep API key is missing.");
 
   try {
-    const response = await axios.get(`${BASE_URL}/stock-screener`, {
-      params: {
-        limit: 100, // can increase to 250
-        exchange: "NYSE,NASDAQ,AMEX",
-        apikey: API_KEY,
-      },
+    // 1. Fetch the list of all available symbols from the new endpoint
+    const response = await axios.get(`${BASE_URL}/stock/list`, {
+      params: { apikey: API_KEY },
     });
 
-    const symbols = response.data.map((stock) => stock.symbol);
+    // 2. Filter for major US exchanges and get the symbols
+    const usExchanges = ["NASDAQ", "NYSE", "AMEX"];
+    const symbols = response.data
+      .filter(stock => usExchanges.includes(stock.exchangeShortName))
+      .map((stock) => stock.symbol)
+      .slice(0, 250); // Limit the number of symbols to fetch quotes for
+
+    // 3. Use the existing function to get quotes for these symbols
     return getMultipleStockQuotes(symbols);
+
   } catch (error) {
     console.error(
       "FMP Service Error (Top Stocks):",
@@ -92,6 +99,7 @@ const searchAssets = async (query) => {
     throw new Error("Failed to search for assets.");
   }
 };
+
 /**
  * Fetches the detailed profile for a single company.
  * @param {string} symbol - The stock ticker.

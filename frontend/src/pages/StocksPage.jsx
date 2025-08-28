@@ -1,8 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import api from '../services/api';
-import { motion } from 'framer-motion';
-import { Search, TrendingUp, TrendingDown, ChevronLeft, ChevronRight } from 'lucide-react';
+// frontend/src/pages/StocksPage.jsx
+
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import api from "../services/api";
+import { motion } from "framer-motion";
+import {
+  Search,
+  TrendingUp,
+  TrendingDown,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
 const StocksPage = () => {
   const [stocks, setStocks] = useState([]);
@@ -36,15 +44,21 @@ const StocksPage = () => {
     setIsLoading(true);
     setError("");
     try {
-      const response = await api.get(`/screener/stocks/quotes?symbols=${searchTerm.toUpperCase()}`);
+      const response = await api.get(
+        `/screener/stocks/quotes?symbols=${searchTerm.toUpperCase()}`
+      );
       if (response.data && response.data.length > 0) {
-        setStocks(response.data.filter(stock => stock && stock.price && stock.symbol));
+        setStocks(
+          response.data.filter((stock) => stock && stock.price && stock.symbol)
+        );
       } else {
         setError(`No results found for ticker: ${searchTerm}`);
         setStocks([]);
       }
     } catch (err) {
-      setError(err.response?.data?.message || "An error occurred while searching.");
+      setError(
+        err.response?.data?.message || "An error occurred while searching."
+      );
       setStocks([]);
     } finally {
       setIsLoading(false);
@@ -59,7 +73,10 @@ const StocksPage = () => {
 
   const indexOfLastStock = currentPage * stocksPerPage;
   const indexOfFirstStock = indexOfLastStock - stocksPerPage;
-  const currentStocks = filteredStocks.slice(indexOfFirstStock, indexOfLastStock);
+  const currentStocks = filteredStocks.slice(
+    indexOfFirstStock,
+    indexOfLastStock
+  );
   const totalPages = Math.ceil(filteredStocks.length / stocksPerPage);
 
   const paginate = (pageNumber) => {
@@ -67,23 +84,27 @@ const StocksPage = () => {
     setCurrentPage(pageNumber);
   };
 
-  const pageNumbers = [];
-  for (let i = 1; i <= totalPages; i++) {
-    pageNumbers.push(i);
-  }
-
   return (
     <div className="container mx-auto px-4 py-8">
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-        <h1 className="text-4xl md:text-5xl font-bold mb-4 text-quantum-text text-center glow-text">
+      <motion.div
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <h1 className="text-4xl md:text-5xl font-bold mb-4 text-gray-800 dark:text-white text-center">
           Stock Market Analysis
         </h1>
-        <p className="text-quantum-text-muted mb-8 text-center max-w-2xl mx-auto">
-          Explore real-time quotes for popular stocks. Search for specific tickers to get instant data.
+        <p className="text-gray-600 dark:text-gray-400 mb-8 text-center max-w-2xl mx-auto">
+          Explore real-time quotes for popular stocks. Search for specific
+          tickers to get instant data.
         </p>
       </motion.div>
-      
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+      >
         <form onSubmit={handleSearch} className="flex justify-center mb-8">
           <div className="relative w-full max-w-lg">
             <input
@@ -91,57 +112,103 @@ const StocksPage = () => {
               placeholder="Search for a stock ticker (e.g., AAPL)..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 rounded-lg bg-quantum-secondary/20 text-quantum-text border-2 border-quantum-border 
-                         focus:outline-none focus:ring-2 focus:ring-quantum-accent focus:border-quantum-accent transition-colors"
+              className="w-full pl-10 pr-4 py-3 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 
+                         border-2 border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 
+                         focus:ring-blue-500 focus:border-blue-500 transition-colors"
             />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-quantum-text-muted" size={20} />
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400"
+              size={20}
+            />
           </div>
           <button
             type="submit"
-            className="ml-3 px-6 py-3 bg-quantum-accent text-quantum-primary font-bold rounded-lg hover:bg-quantum-glow transition-all duration-300 transform hover:scale-105"
+            className="ml-3 px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 
+                       transition-all duration-300 transform hover:scale-105"
           >
             Search
           </button>
         </form>
 
-        <div className="quantum-card overflow-hidden">
+        <div className="bg-white dark:bg-gray-800/50 rounded-lg shadow-lg overflow-hidden">
           {isLoading ? (
-            <div className="p-16 text-center text-quantum-text-muted">Loading stock data...</div>
+            <div className="p-16 text-center text-gray-500 dark:text-gray-400">
+              Loading stock data...
+            </div>
           ) : error ? (
-            <div className="p-16 text-center text-red-400">{error}</div>
+            <div className="p-16 text-center text-red-500">{error}</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left">
-                <thead className="border-b-2 border-quantum-border">
+                <thead className="border-b-2 border-gray-200 dark:border-gray-700">
                   <tr>
-                    <th className="p-4 text-quantum-text-muted font-semibold">Symbol</th>
-                    <th className="p-4 text-quantum-text-muted font-semibold hidden sm:table-cell">Company</th>
-                    <th className="p-4 text-quantum-text-muted font-semibold">Price</th>
-                    <th className="p-4 text-quantum-text-muted font-semibold">Change (%)</th>
-                    <th className="p-4 text-quantum-text-muted font-semibold hidden md:table-cell">Volume</th>
-                    <th className="p-4 text-quantum-text-muted font-semibold hidden lg:table-cell">Market Cap</th>
+                    <th className="p-4 text-gray-500 dark:text-gray-400 font-semibold">
+                      Symbol
+                    </th>
+                    <th className="p-4 text-gray-500 dark:text-gray-400 font-semibold hidden sm:table-cell">
+                      Company
+                    </th>
+                    <th className="p-4 text-gray-500 dark:text-gray-400 font-semibold">
+                      Price
+                    </th>
+                    <th className="p-4 text-gray-500 dark:text-gray-400 font-semibold">
+                      Change (%)
+                    </th>
+                    <th className="p-4 text-gray-500 dark:text-gray-400 font-semibold hidden md:table-cell">
+                      Volume
+                    </th>
+                    <th className="p-4 text-gray-500 dark:text-gray-400 font-semibold hidden lg:table-cell">
+                      Market Cap
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {currentStocks.map((stock, index) => (
                     <motion.tr
                       key={stock.symbol}
-                      className="border-b border-quantum-border hover:bg-quantum-secondary/20 transition-colors"
+                      className="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ duration: 0.3, delay: index * 0.05 }}
                     >
-                      <td className="p-4 font-mono font-semibold text-quantum-accent">
-                        <Link to={`/asset/${stock.symbol}`} className="hover:underline">{stock.symbol}</Link>
+                      <td className="p-4 font-mono font-semibold text-blue-500">
+                        <Link
+                          to={`/asset/${stock.symbol}`}
+                          className="hover:underline"
+                        >
+                          {stock.symbol}
+                        </Link>
                       </td>
-                      <td className="p-4 text-quantum-text hidden sm:table-cell">{stock.name || 'N/A'}</td>
-                      <td className="p-4 font-semibold text-quantum-text">${stock.price ? stock.price.toFixed(2) : 'N/A'}</td>
-                      <td className={`p-4 font-semibold flex items-center ${stock.changePercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                        {stock.changePercent >= 0 ? <TrendingUp size={16} className="mr-1" /> : <TrendingDown size={16} className="mr-1" />}
-                        {stock.changePercent ? `${stock.changePercent.toFixed(2)}%` : 'N/A'}
+                      <td className="p-4 text-gray-800 dark:text-gray-200 hidden sm:table-cell">
+                        {stock.name || "N/A"}
                       </td>
-                      <td className="p-4 text-quantum-text hidden md:table-cell">{stock.volume ? stock.volume.toLocaleString() : 'N/A'}</td>
-                      <td className="p-4 text-quantum-text hidden lg:table-cell">{stock.marketCap ? `$${stock.marketCap.toLocaleString()}` : 'N/A'}</td>
+                      <td className="p-4 font-semibold text-gray-800 dark:text-gray-200">
+                        ${stock.price ? stock.price.toFixed(2) : "N/A"}
+                      </td>
+                      <td
+                        className={`p-4 font-semibold flex items-center ${
+                          stock.changePercent >= 0
+                            ? "text-green-500"
+                            : "text-red-500"
+                        }`}
+                      >
+                        {stock.changePercent >= 0 ? (
+                          <TrendingUp size={16} className="mr-1" />
+                        ) : (
+                          <TrendingDown size={16} className="mr-1" />
+                        )}
+                        {stock.changePercent
+                          ? `${stock.changePercent.toFixed(2)}%`
+                          : "N/A"}
+                      </td>
+                      <td className="p-4 text-gray-800 dark:text-gray-200 hidden md:table-cell">
+                        {stock.volume ? stock.volume.toLocaleString() : "N/A"}
+                      </td>
+                      <td className="p-4 text-gray-800 dark:text-gray-200 hidden lg:table-cell">
+                        {stock.marketCap
+                          ? `$${stock.marketCap.toLocaleString()}`
+                          : "N/A"}
+                      </td>
                     </motion.tr>
                   ))}
                 </tbody>
@@ -151,12 +218,22 @@ const StocksPage = () => {
         </div>
 
         {totalPages > 1 && (
-          <div className="flex justify-center items-center mt-8 space-x-2">
-            <button onClick={() => paginate(currentPage - 1)} disabled={currentPage === 1} className="p-2 rounded-md bg-quantum-secondary/20 hover:bg-quantum-secondary/40 disabled:opacity-50 disabled:cursor-not-allowed">
+          <div className="flex justify-center items-center mt-8 space-x-2 text-gray-800 dark:text-gray-200">
+            <button
+              onClick={() => paginate(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="p-2 rounded-md bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               <ChevronLeft size={20} />
             </button>
-            <span className="text-quantum-text-muted">Page {currentPage} of {totalPages}</span>
-            <button onClick={() => paginate(currentPage + 1)} disabled={currentPage === totalPages} className="p-2 rounded-md bg-quantum-secondary/20 hover:bg-quantum-secondary/40 disabled:opacity-50 disabled:cursor-not-allowed">
+            <span className="text-gray-600 dark:text-gray-400">
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              onClick={() => paginate(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="p-2 rounded-md bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               <ChevronRight size={20} />
             </button>
           </div>

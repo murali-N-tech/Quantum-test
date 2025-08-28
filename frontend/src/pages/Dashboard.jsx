@@ -1,31 +1,57 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { BarChart2, CircleDollarSign, Globe, Newspaper, Atom } from 'lucide-react';
+// frontend/src/pages/Dashboard.jsx
 
-const DashboardCard = ({ to, icon, name, description, delay }) => {
+import React from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import {
+  BarChart2,
+  CircleDollarSign,
+  Globe,
+  Newspaper,
+  Atom,
+} from "lucide-react";
+
+const DashboardCard = ({
+  to,
+  icon,
+  name,
+  description,
+  gradient,
+  delay,
+  textColor,
+  exploreColor,
+}) => {
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay }}
+      className="rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105"
+      style={{
+        background: gradient,
+      }}
     >
-      <Link
-        to={to}
-        className="block quantum-card p-8 h-full group"
-      >
-        <div className="flex flex-col items-center text-center">
-          <div className="p-4 bg-quantum-accent/10 rounded-full mb-4 transition-all duration-300 group-hover:scale-110 group-hover:bg-quantum-accent/20">
-            {React.cloneElement(icon, { className: "text-quantum-accent", size: 32 })}
+      <Link to={to} className="block p-8 h-full group">
+        <div className="flex flex-col items-start h-full">
+          <div className="mb-4">
+            {React.cloneElement(icon, { size: 64, color: "#FFFFFF" })}
           </div>
-          <h2 className="text-2xl font-bold text-quantum-text mb-2">
-            {name}
-          </h2>
-          <p className="text-quantum-text-muted">
-            {description}
-          </p>
-          <div className="mt-6 text-sm font-semibold text-quantum-accent opacity-0 group-hover:opacity-100 transition-opacity">
-            Explore Section &rarr;
+          <div className="flex flex-col flex-grow">
+            <h2
+              className="text-2xl md:text-3xl font-bold mb-2"
+              style={{ color: textColor }}
+            >
+              {name}
+            </h2>
+            <p className="text-white opacity-80 mb-4">{description}</p>
+          </div>
+          <div className="mt-auto">
+            <span
+              className="font-semibold flex items-center transition-opacity duration-300 group-hover:opacity-100"
+              style={{ color: exploreColor }}
+            >
+              Explore →
+            </span>
           </div>
         </div>
       </Link>
@@ -33,52 +59,90 @@ const DashboardCard = ({ to, icon, name, description, delay }) => {
   );
 };
 
-
 const Dashboard = () => {
   const sections = [
-    { name: "Stocks", path: "/stocks", icon: <BarChart2 />, description: "Analyze top-performing stocks and market trends." },
-    { name: "Crypto", path: "/crypto", icon: <CircleDollarSign />, description: "Explore the volatile world of digital currencies." },
-    { name: "Forex", path: "/forex", icon: <Globe />, description: "Monitor global currency pairs and exchange rates." },
-    { name: "News", path: "/trading", icon: <Newspaper />, description: "Stay updated with the latest financial news." },
-    { name: "Optimizer", path: "/portfolio", icon: <Atom />, description: "Run quantum-inspired portfolio optimizations." },
+    {
+      name: "Stocks",
+      path: "/stocks",
+      icon: <BarChart2 />,
+      description: "Explore stocks data and tools.",
+      gradient: "linear-gradient(45deg, #5C1C15, #8B2E24)",
+      textColor: "#F87171",
+      exploreColor: "#F87171",
+    },
+    {
+      name: "Crypto",
+      path: "/crypto",
+      icon: <CircleDollarSign />,
+      description: "Explore crypto data and tools.",
+      gradient: "linear-gradient(45deg, #6B3B10, #B55A17)",
+      textColor: "#FF9F40",
+      exploreColor: "#FF9F40",
+    },
+    {
+      name: "Forex",
+      path: "/forex",
+      icon: <Globe />,
+      description: "Explore forex data and tools.",
+      gradient: "linear-gradient(45deg, #113820, #1F6A3A)",
+      textColor: "#22C55E",
+      exploreColor: "#22C55E",
+    },
+    {
+      name: "News",
+      path: "/trading",
+      icon: <Newspaper />,
+      description: "Explore news data and tools.",
+      gradient: "linear-gradient(45deg, #102F56, #20558C)",
+      textColor: "#3B82F6",
+      exploreColor: "#3B82F6",
+    },
+    {
+      name: "Optimizer",
+      path: "/portfolio",
+      icon: <Atom />,
+      description: "Explore portfolio optimizer data and tools.",
+      gradient: "linear-gradient(45deg, #2E1246, #6A2F84)",
+      textColor: "#A855F7",
+      exploreColor: "#A855F7",
+    },
   ];
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <h1 className="text-4xl md:text-5xl font-bold mb-4 text-quantum-text text-center glow-text">
-          Market Dashboard
-        </h1>
-        <p className="text-quantum-text-muted mb-12 text-center max-w-2xl mx-auto">
-          Your central command for navigating the complexities of the financial markets. Select a category to begin your analysis.
-        </p>
-      </motion.div>
+    <div
+      className="overflow-hidden min-h-screen text-[#1B1B1B] dark:text-gray-200 
+                 bg-gradient-to-r from-gray-100 to-gray-200 dark:from-gray-900 dark:to-slate-800"
+    >
+      <div className="container mx-auto px-4 py-8">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-center text-[#1B1B1B] dark:text-white font-display">
+            Market Dashboard
+          </h1>
+          <p className="text-lg text-center text-[#708090] dark:text-gray-400 mb-12 max-w-2xl mx-auto">
+            Your central command for navigating the complexities of the
+            financial markets. Select a category to begin your analysis.
+          </p>
+        </motion.div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {/* Special card for Optimizer, spanning two columns on larger screens */}
-        <div className="lg:col-span-3">
-           <DashboardCard
-              to="/portfolio"
-              icon={<Atom />}
-              name="Portfolio Optimizer"
-              description="Harness the power of quantum computing. Select your assets, define your investment, and receive an optimized portfolio allocation designed to maximize returns and manage risk."
-              delay={0.1}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {sections.map((section, index) => (
+            <DashboardCard
+              key={section.name}
+              to={section.path}
+              icon={section.icon}
+              name={section.name}
+              description={section.description}
+              gradient={section.gradient}
+              textColor={section.textColor}
+              exploreColor={section.exploreColor}
+              delay={0.1 + index * 0.1}
             />
+          ))}
         </div>
-        {sections.filter(s => s.name !== "Optimizer").map((section, index) => (
-          <DashboardCard
-            key={section.name}
-            to={section.path}
-            icon={section.icon}
-            name={section.name}
-            description={section.description}
-            delay={0.2 + index * 0.1}
-          />
-        ))}
       </div>
     </div>
   );

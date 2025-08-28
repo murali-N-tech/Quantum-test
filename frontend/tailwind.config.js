@@ -1,13 +1,14 @@
+// tailwind.config.js
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: ["class"],
+  darkMode: "class", // allows dark mode via 'class'
   content: [
-    "./pages/**/*.{js,jsx}",
-    "./components/**/*.{js,jsx}",
-    "./app/**/*.{js,jsx}",
-    "./src/**/*.{js,jsx}",
+    "./index.html",
+    "./pages/**/*.{js,jsx,ts,tsx}",
+    "./components/**/*.{js,jsx,ts,tsx}",
+    "./app/**/*.{js,jsx,ts,tsx}",
+    "./src/**/*.{js,jsx,ts,tsx}",
   ],
-  prefix: "",
   theme: {
     container: {
       center: true,
@@ -18,41 +19,47 @@ module.exports = {
     },
     extend: {
       colors: {
-        'quantum-primary': '#0D1117', // A deep, dark blue, almost black
-        'quantum-secondary': '#1A237E', // A vibrant, dark blue
-        'quantum-accent': '#43CEA2', // A bright, energetic green/teal
-        'quantum-glow': '#18E6D9', // A lighter, glowing teal for highlights
-        'quantum-text': '#E6F1FF', // A soft, off-white for text
-        'quantum-text-muted': '#A0AEC0', // A muted gray for secondary text
-        'quantum-border': '#30363D', // A subtle border color
+        // --- Redesigned Quantum Palette ---
+        "primary-dark": "#0A0A0A",
+        "primary-light": "#cabfb5ff",
+        "secondary-dark": "#1B2129",
+        "secondary-light": "#FFFFFF",
+        accent: "#00F0FF",
+        "accent-dark": "#0099AA",
+        "text-dark": "#E2E8F0",
+        "text-light": "#1F2937",
+        "muted-dark": "#718096",
+        "muted-light": "#6B7280",
+        "border-dark": "#000000",
+        "border-light": "#E2E2E2",
       },
       fontFamily: {
-        'sans': ['Inter', 'sans-serif'],
-        'mono': ['"Fira Code"', 'monospace'],
+        sans: ["Inter", "sans-serif"],
+        mono: ['"Fira Code"', "monospace"],
+        display: ['"Exo 2"', "sans-serif"],
       },
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
         "pulse-glow": {
-          '0%, 100%': { boxShadow: '0 0 15px 0px rgba(24, 230, 217, 0.3)' },
-          '50%': { boxShadow: '0 0 30px 5px rgba(24, 230, 217, 0.6)' },
+          "0%, 100%": {
+            boxShadow: "0 0 10px #00F0FF, 0 0 20px #00F0FF",
+          },
+          "50%": {
+            boxShadow: "0 0 20px #00F0FF, 0 0 40px #00F0FF",
+          },
         },
         "fade-in-up": {
-          '0%': { opacity: '0', transform: 'translateY(20px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+          "0%": { opacity: "0", transform: "translateY(20px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        "scan-line": {
+          "0%": { transform: "translateY(-100%)" },
+          "100%": { transform: "translateY(200%)" },
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
         "pulse-glow": "pulse-glow 4s ease-in-out infinite",
         "fade-in-up": "fade-in-up 1s ease-out forwards",
+        "scan-line": "scan-line 3s infinite linear",
       },
     },
   },
