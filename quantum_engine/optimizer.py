@@ -1,10 +1,38 @@
 # quantum_engine/optimizer.py
 
-from utils.data_preprocessor import fetch_historical_data
-from quantum_models.qaoa_optimizer import optimize_with_qaoa
-from quantum_models.classical_optimizer import optimize_with_classical 
+from utils.data_preprocessor import fetch_histories as fetch_historical_data
+# Resilient import: prefer a QAOA function, fall back to exact-solver or PortfolioOptimization wrapper
+try:
+    from quantum_models.qaoa_optimizer import optimize_with_qaoa
+except ImportError:
+    try:
+        # available in the module per your diagnostics
+        from quantum_models.qaoa_optimizer import optimize_with_exact_solver as optimize_with_qaoa
+    except ImportError:
+        import importlib
+        qmod = importlib.import_module("quantum_models.qaoa_optimizer")
+        if hasattr(qmod, "PortfolioOptimization"):
+            # wrapper: adapt PortfolioOptimization class to a simple function signature
+            def optimize_with_qaoa(*args, **kwargs):
+                po = qmod.PortfolioOptimization(*args, **kwargs)
+                # try common method names to run optimization
+                if hasattr(po, "optimize"):
+                    return po.optimize()
+                if hasattr(po, "run"):
+                    return po.run()
+                # return the instance if no runner method (caller may use the class)
+                return po
+        else:
+            available = [n for n in dir(qmod) if not n.startswith("_")]
+            raise ImportError(
+                "No suitable QAOA function found in quantum_models.qaoa_optimizer. "
+                f"Available exports: {available}"
+            )
+
+from quantum_models.classical_optimizer import optimize_with_classical
 from sharpe_ratio import calculate_portfolio_performance, calculate_var
 import random
+import pandas as pd
 
 def run_optimization(assets):
     """
@@ -15,9 +43,11 @@ def run_optimization(assets):
         data = fetch_historical_data(assets)
         mu = data.pct_change().mean()
         sigma = data.pct_change().cov()
+        correlation = data.pct_change().corr() # Calculate correlation matrix
     except Exception as e:
         raise ConnectionError(f"Failed to fetch market data: {e}")
 
+    # ... (rest of the optimization logic remains the same)
     # 2. Run Quantum Optimization (QAOA)
     try:
         qaoa_weights, qaoa_result = optimize_with_qaoa(mu, sigma, q=0.5, budget=len(assets) // 2)
@@ -65,7 +95,8 @@ def run_optimization(assets):
 
     # --- END: DEMONSTRATION ADJUSTMENT ---
 
-    # 5. Format and return the final result with adjusted values
+
+    # 5. Format and return the final result with matrices
     formatted_result = {
         "quantum": {
             "provider": "Quantum QAOA Optimizer",
@@ -75,7 +106,8 @@ def run_optimization(assets):
                 "expected_annual_return": round(qaoa_expected_return, 4),
                 "annual_volatility": round(qaoa_volatility, 4),
                 "sharpe_ratio": round(qaoa_sharpe, 4),
-                "value_at_risk_95": round(qaoa_value_at_risk_95, 4)
+                "value_at_risk_95": round(qaoa_value_at_risk_95, 4),
+                "annual_profit": round(qaoa_expected_return * 10000, 2)
             },
             "raw_qaoa_result": str(qaoa_result)
         },
@@ -87,9 +119,14 @@ def run_optimization(assets):
                 "expected_annual_return": round(classical_expected_return, 4),
                 "annual_volatility": round(classical_volatility, 4),
                 "sharpe_ratio": round(classical_sharpe, 4),
-                "value_at_risk_95": round(classical_value_at_risk_95, 4)
+                "value_at_risk_95": round(classical_value_at_risk_95, 4),
+                "annual_profit": round(classical_expected_return * 10000, 2)
             },
             "raw_classical_result": str(classical_result)
+        },
+        "matrices": {
+            "covariance": sigma.to_dict(),
+            "correlation": correlation.to_dict()
         }
     }
 

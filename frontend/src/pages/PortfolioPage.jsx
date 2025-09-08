@@ -5,6 +5,8 @@ import { Link } from "react-router-dom";
 import api from "../services/api";
 import PieChart from "../components/PieChart";
 import MultiLineChart from "../components/LineChart";
+import ComparisonRadarChart from "../components/RadarChart";
+import GrowthSimulationChart from "../components/GrowthChart";
 import { useAuth } from "../context/AuthContext";
 import useDebounce from "../hooks/useDebounce";
 import { motion, AnimatePresence } from "framer-motion";
@@ -63,6 +65,20 @@ const PerformanceCard = ({ title, results, investmentAmount, icon }) => (
           {(results.performance.annual_volatility * 100).toFixed(2)}%
         </span>
       </div>
+      <div className="flex justify-between items-center bg-green-500/10 border border-green-500/30 p-3 rounded-lg">
+        <span className="font-semibold text-gray-600 dark:text-gray-400">
+          Annual Profit
+        </span>
+        <span className="font-bold text-lg text-green-600 dark:text-green-400">
+          $
+          {(
+            investmentAmount * results.performance.expected_annual_return
+          ).toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}
+        </span>
+      </div>
       <div className="flex justify-between items-center bg-red-500/10 border border-red-500/30 p-3 rounded-lg">
         <span className="font-semibold text-gray-600 dark:text-gray-400">
           Potential Daily Risk (VaR)
@@ -102,7 +118,6 @@ const PortfolioPage = () => {
   const [optimizedAssetDetails, setOptimizedAssetDetails] = useState([]);
 
   const assetsToDisplay = useMemo(() => {
-    // ... logic remains the same
     const currentCategoryAssets = ASSET_CATEGORIES[activeCategory] || [];
     if (activeCategory === "Stocks") {
       const stockAssets = selectedAssets.filter(
@@ -116,7 +131,6 @@ const PortfolioPage = () => {
   }, [activeCategory, selectedAssets]);
 
   useEffect(() => {
-    // ... logic remains the same
     const searchForAssets = async () => {
       if (debouncedSearchQuery.length < 2) {
         setSearchResults([]);
@@ -124,9 +138,9 @@ const PortfolioPage = () => {
       }
       setIsSearching(true);
       try {
-        const response = await api.get(
-          `/screener/assets/search?q=${debouncedSearchQuery}`
-        );
+          const response = await api.get(
+            `/screener/assets/search?query=${debouncedSearchQuery}`
+      );
         setSearchResults(response.data);
       } catch (err) {
         console.error("Search failed:", err);
@@ -138,7 +152,6 @@ const PortfolioPage = () => {
   }, [debouncedSearchQuery]);
 
   useEffect(() => {
-    // ... logic remains the same
     const fetchOptimizedDetails = async () => {
       if (results && results.quantum && results.quantum.optimal_weights) {
         const quantumSymbols = Object.keys(results.quantum.optimal_weights);
@@ -163,7 +176,6 @@ const PortfolioPage = () => {
     };
     fetchOptimizedDetails();
   }, [results]);
-  // ... other logic functions (addAssetToPortfolio, handleAssetToggle, processChartData, handleOptimize) remain unchanged
 
   const addAssetToPortfolio = (assetSymbol) => {
     const newAsset = assetSymbol.trim().toUpperCase();
@@ -504,6 +516,26 @@ const PortfolioPage = () => {
                         results={results.classical}
                         investmentAmount={investmentAmount}
                         icon={<Scale size={28} className="text-blue-500" />}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-8 items-start">
+                    <div className="p-6 rounded-lg shadow-xl bg-white dark:bg-gradient-to-r dark:from-[#414345] dark:to-[#232526]">
+                      <h2 className="text-2xl font-bold mb-4 text-blue-600 dark:text-blue-500 text-center">
+                        Metric Comparison
+                      </h2>
+                      <ComparisonRadarChart data={results} />
+                    </div>
+
+                    <div className="p-6 rounded-lg shadow-xl bg-white dark:bg-gradient-to-r dark:from-[#414345] dark:to-[#232526]">
+                      <h2 className="text-2xl font-bold mb-4 text-blue-600 dark:text-blue-500 text-center">
+                        Growth Simulation (1 Year)
+                      </h2>
+                      <GrowthSimulationChart
+                        quantumReturn={results.quantum.performance.expected_annual_return}
+                        classicalReturn={results.classical.performance.expected_annual_return}
+                        investmentAmount={investmentAmount}
                       />
                     </div>
                   </div>
